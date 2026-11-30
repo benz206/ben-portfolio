@@ -8,12 +8,18 @@ This file is an overview for AI agents and LLMs reading the site. Everything bel
 
 - **Name:** Ben Zhou
 - **Role:** Software Engineer
-- **Currently:** Engineering at [Grand Charter](https://grandcharter.com) (New York, Sep 2025 – present); Engineering at the [University of Waterloo](https://uwaterloo.ca)
+- **Education:** BASc in Computer Engineering at the [University of Waterloo](https://uwaterloo.ca) (expected Apr 2029)
+- **Currently:** Full-stack software engineer intern at [Grand Charter](https://grandcharter.com), a Series A legal tech startup backed by 8VC, Bedrock, and Kindred (New York, Sep 2025 – present; joined at seed)
 - **Previously:**
-  - Engineering Fellow at [8VC](https://8vc.com/fellows/ben-zhou) (San Francisco, May 2026 – Aug 2026)
-  - Engineering at [Fuego](https://fuego.io) (San Francisco, Jan 2025 – Apr 2025)
-  - Software at [SAP](https://www.sap.com)
-  - Software at [EurekaHacks](https://www.eurekahacks.ca)
+  - Software engineering intern at [Fuego](https://fuego.io), native mobile apps for 300+ Shopify brands (San Francisco, Jan 2025 – Apr 2025)
+  - Software developer co-op at [SAP](https://www.sap.com) (Toronto, Feb 2024 – Jul 2024)
+- **Awards:** [8VC Engineering Fellow](https://8vc.com/fellows/ben-zhou) (2026; San Francisco-based program, May–Aug 2026, alongside Grand Charter in New York), Hack the North winner (2024)
+
+## Experience
+
+- **Grand Charter:** Full-stack work in TypeScript, Next.js, and PostgreSQL across five production apps for attorneys, plaintiffs, and internal teams. Cut executive report queries from 35s to 0.6s and a recursive permissions query from 8s to 0.06s. Rebuilt lead attribution and routing for an intake pipeline matching 1,500+ leads a month to 40+ law firms. Built Gmail and Outlook integrations that import client documents automatically. Worked as a forward-deployed engineer for a workers' comp firm, turning attorney notes in Salesforce into billable fee exhibits. Co-built Benches, a job board and applicant tracker used for live recruiting.
+- **Fuego:** Cut core LLM pipeline latency from 15.4s to 0.87s (17.7× faster), lowering token and inference costs with it. Built audience segmentation for targeted push notifications and internal analytics over 100k+ queries.
+- **SAP:** Built a TypeScript worker for GPT-4o requests that cut request failures by 23%, and cleaned 248,000 records with Python and Node.js scripts.
 
 ## Links
 
@@ -23,7 +29,7 @@ This file is an overview for AI agents and LLMs reading the site. Everything bel
 
 ## Pages
 
-- [Home](https://bzhou.ca/) — intro, recent roles, what Ben is listening to on Spotify
+- [Home](https://bzhou.ca/) — intro, recent roles, an about section on Ben's work, what Ben is listening to on Spotify
 - [Projects](https://bzhou.ca/projects) — a collection of projects
 - [Blog](https://bzhou.ca/blog) — posts about projects and experiences ([RSS feed](https://bzhou.ca/blog/feed.xml))
 - [Gallery](https://bzhou.ca/gallery) — photos taken over the years
