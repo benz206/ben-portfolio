@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
+import AboutSection from "@/components/home/AboutSection";
 import SpotifyTopSection from "@/components/home/SpotifyTopSection";
 import ExperienceSection from "@/components/home/Experience";
 import JsonLd from "@/components/JsonLd";
@@ -19,6 +20,13 @@ const personSchema = {
     name: "Ben Zhou",
     url: "https://bzhou.ca",
     jobTitle: "Software Engineer",
+    description:
+        "Software engineer who likes building elegant, efficient, and scalable software.",
+    alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "University of Waterloo",
+        url: "https://uwaterloo.ca",
+    },
     sameAs: [
         "https://github.com/benz206",
         "https://www.linkedin.com/in/ben-zhou06/",
@@ -36,6 +44,7 @@ export default function Home() {
         <>
             <JsonLd data={personSchema} />
             <HeroSection />
+            <AboutSection />
             {/* <ExperienceSection /> */}
             <SpotifyTopSection />
         </>
