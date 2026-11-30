@@ -31,9 +31,9 @@ const toNumber = (value: string | null) => {
 
 export async function GET() {
     try {
-        const client = await getRedisClient();
-        const count = toNumber(await client.get(KEY));
-        const dailyCount = toNumber(await client.get(DAILY_KEY));
+        const client = getRedisClient();
+        const count = toNumber(await client.get<string>(KEY));
+        const dailyCount = toNumber(await client.get<string>(DAILY_KEY));
 
         return NextResponse.json(
             {
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
                 { status: 429, headers: NO_STORE_HEADERS },
             );
         }
-        const client = await getRedisClient();
+        const client = getRedisClient();
         const count = await client.incr(KEY);
 
         const today = getTodayDate();
@@ -92,10 +92,8 @@ end
 
 return redis.call("INCR", dailyKey)
             `.trim(),
-            {
-                keys: [DAILY_KEY, DAILY_DATE_KEY],
-                arguments: [today, String(nextMidnight)],
-            },
+            [DAILY_KEY, DAILY_DATE_KEY],
+            [today, String(nextMidnight)],
         );
 
         const dailyCount =

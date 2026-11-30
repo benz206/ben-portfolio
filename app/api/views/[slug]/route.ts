@@ -36,8 +36,8 @@ export async function GET(
                 { headers: NO_STORE_HEADERS },
             );
         }
-        const client = await getRedisClient();
-        const count = toNumber(await client.get(getKey(slug)));
+        const client = getRedisClient();
+        const count = toNumber(await client.get<string>(getKey(slug)));
         return NextResponse.json({ count }, { headers: PUBLIC_CACHE_HEADERS });
     } catch (error) {
         console.error("Failed to fetch post views", error);
@@ -68,7 +68,7 @@ export async function POST(
                 { status: 429, headers: NO_STORE_HEADERS },
             );
         }
-        const client = await getRedisClient();
+        const client = getRedisClient();
         const count = await client.incr(getKey(slug));
         return NextResponse.json({ count }, { headers: NO_STORE_HEADERS });
     } catch (error) {

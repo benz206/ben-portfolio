@@ -34,10 +34,10 @@ async function fetchViewCounts(
     if (slugs.length === 0) return viewCounts;
 
     try {
-        const client = await getRedisClient();
+        const client = getRedisClient();
         const PREFIX = "views:post:";
         const keys = slugs.map((slug) => `${PREFIX}${slug}`);
-        const values = await client.mGet(keys);
+        const values = await client.mget<(string | null)[]>(keys);
 
         slugs.forEach((slug, index) => {
             const raw = values[index];

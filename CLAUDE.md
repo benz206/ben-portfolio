@@ -54,7 +54,7 @@ Defined in `environment.d.ts`:
 
 - `SPOTIFY_CLIENTID`, `SPOTIFY_SECRET`, `SPOTIFY_REFRESHTOKEN`
 - `BLOG_PAT` — GitHub PAT for blog repo
-- `REDIS_URL`
+- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis (REST client via `@upstash/redis`)
 - `MONGO_URL`, `MONGO_USER`, `MONGO_PASS` — MongoDB connection (URL is a bare host URI; user/pass applied as auth options; `MONGO_PASS` also salts the IP hash)
 - `PASSWORD` — gates the `/admin` analytics dashboard and `/api/analytics`
 - `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `NEXT_PUBLIC_CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`

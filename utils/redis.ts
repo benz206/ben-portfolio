@@ -1,54 +1,18 @@
-import { createClient } from "redis";
+import { Redis } from "@upstash/redis";
 
-type RedisClient = ReturnType<typeof createClient>;
+let client: Redis | undefined;
 
-type GlobalRedis = {
-    redisClient?: RedisClient;
-    redisConnectPromise?: Promise<RedisClient>;
-};
+export function getRedisClient(): Redis {
+    if (client) return client;
 
-const globalRedis = globalThis as unknown as GlobalRedis;
-
-export async function getRedisClient() {
-    const url = process.env.REDIS_URL;
-    if (!url) throw new Error("REDIS_URL is not set");
-
-    if (globalRedis.redisClient?.isOpen) return globalRedis.redisClient;
-
-    if (globalRedis.redisConnectPromise) {
-        return await globalRedis.redisConnectPromise;
+    const url = process.env.UPSTASH_REDIS_REST_URL;
+    const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+    if (!url || !token) {
+        throw new Error(
+            "UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN must be set",
+        );
     }
 
-    const client =
-        globalRedis.redisClient ??
-        createClient({
-            url,
-            socket: {
-                reconnectStrategy: (retries) => {
-                    const baseDelay = Math.min(100 * 2 ** retries, 30_000);
-                    const jitter = Math.floor(Math.random() * 200);
-                    return baseDelay + jitter;
-                },
-            },
-        });
-
-    if (client !== globalRedis.redisClient) {
-        client.on("error", (error) => {
-            console.error("Redis client error", error);
-        });
-        globalRedis.redisClient = client;
-    }
-
-    globalRedis.redisConnectPromise = client
-        .connect()
-        .then(() => client)
-        .catch((error) => {
-            globalRedis.redisClient = undefined;
-            throw error;
-        })
-        .finally(() => {
-            globalRedis.redisConnectPromise = undefined;
-        });
-
-    return await globalRedis.redisConnectPromise;
+    client = new Redis({ url, token, automaticDeserialization: false });
+    return client;
 }

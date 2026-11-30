@@ -37,8 +37,8 @@ type SpotifyTrackInfo = {
 
 async function readLastPlayed(): Promise<SpotifyTrackInfo | null> {
     try {
-        const client = await getRedisClient();
-        const value = await client.get(LAST_PLAYED_KEY);
+        const client = getRedisClient();
+        const value = await client.get<string>(LAST_PLAYED_KEY);
         if (!value) return null;
         const stored = JSON.parse(value) as SpotifyTrackInfo;
         return {
@@ -54,7 +54,7 @@ async function readLastPlayed(): Promise<SpotifyTrackInfo | null> {
 
 async function writeLastPlayed(track: SpotifyTrackInfo): Promise<void> {
     try {
-        const client = await getRedisClient();
+        const client = getRedisClient();
         await client.set(LAST_PLAYED_KEY, JSON.stringify(track));
     } catch (error) {
         console.error("Failed to write last-played to Redis", error);

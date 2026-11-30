@@ -16,8 +16,8 @@ export async function POST(req: NextRequest) {
     const rateLimitKey = `ratelimit:messages:${ip}`;
 
     try {
-        const redis = await getRedisClient();
-        const existing = await redis.get(rateLimitKey);
+        const redis = getRedisClient();
+        const existing = await redis.get<string>(rateLimitKey);
         if (existing) {
             const ttl = await redis.ttl(rateLimitKey);
             return NextResponse.json(
@@ -42,8 +42,8 @@ export async function POST(req: NextRequest) {
 
         if (!result) {
             try {
-                const redis = await getRedisClient();
-                await redis.set(rateLimitKey, "1", { EX: RATE_LIMIT_SECONDS });
+                const redis = getRedisClient();
+                await redis.set(rateLimitKey, "1", { ex: RATE_LIMIT_SECONDS });
             } catch {
                 // Ignore Redis errors for rate limiting
             }

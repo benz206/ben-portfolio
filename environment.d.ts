@@ -5,7 +5,8 @@ declare global {
             SPOTIFY_SECRET: string;
             SPOTIFY_REFRESHTOKEN: string;
             BLOG_PAT: string;
-            REDIS_URL: string;
+            UPSTASH_REDIS_REST_URL: string;
+            UPSTASH_REDIS_REST_TOKEN: string;
             MONGO_URL: string;
             MONGO_USER: string;
             MONGO_PASS: string;

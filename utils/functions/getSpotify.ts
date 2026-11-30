@@ -16,10 +16,10 @@ export default async function getSpotifyAccessToken() {
     }
 
     try {
-        const redis = await getRedisClient();
+        const redis = getRedisClient();
         const [cachedToken, cachedExpiry] = await Promise.all([
-            redis.get(REDIS_TOKEN_KEY),
-            redis.get(REDIS_EXPIRY_KEY),
+            redis.get<string>(REDIS_TOKEN_KEY),
+            redis.get<string>(REDIS_EXPIRY_KEY),
         ]);
 
         if (cachedToken && cachedExpiry && Date.now() < Number(cachedExpiry)) {
@@ -62,13 +62,13 @@ export default async function getSpotifyAccessToken() {
     memoryExpiry = expiry;
 
     try {
-        const redis = await getRedisClient();
+        const redis = getRedisClient();
         const ttlSeconds = Math.max(Math.floor(tokenData.expires_in * 0.9), 1);
         await Promise.all([
             redis.set(REDIS_TOKEN_KEY, tokenData.access_token, {
-                EX: ttlSeconds,
+                ex: ttlSeconds,
             }),
-            redis.set(REDIS_EXPIRY_KEY, String(expiry), { EX: ttlSeconds }),
+            redis.set(REDIS_EXPIRY_KEY, String(expiry), { ex: ttlSeconds }),
         ]);
     } catch (error) {
         console.error("Failed to cache Spotify token", error);

@@ -11,10 +11,10 @@ const SESSION_ID_PATTERN = /^[a-zA-Z0-9-]{1,64}$/;
 
 export async function GET() {
     try {
-        const client = await getRedisClient();
+        const client = getRedisClient();
         const cutoff = Date.now() - WINDOW_SECONDS * 1000;
-        await client.zRemRangeByScore(KEY, "-inf", cutoff);
-        const count = await client.zCard(KEY);
+        await client.zremrangebyscore(KEY, "-inf", cutoff);
+        const count = await client.zcard(KEY);
         return NextResponse.json({ viewers: count }, { headers: NO_STORE });
     } catch (error) {
         console.error("Presence GET failed", error);
@@ -47,26 +47,26 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const client = await getRedisClient();
+        const client = getRedisClient();
         const now = Date.now();
         const cutoff = now - WINDOW_SECONDS * 1000;
 
         if (leave) {
             await client
                 .multi()
-                .zRem(KEY, sessionId)
-                .zRemRangeByScore(KEY, "-inf", cutoff)
+                .zrem(KEY, sessionId)
+                .zremrangebyscore(KEY, "-inf", cutoff)
                 .exec();
         } else {
             await client
                 .multi()
-                .zAdd(KEY, { score: now, value: sessionId })
-                .zRemRangeByScore(KEY, "-inf", cutoff)
+                .zadd(KEY, { score: now, member: sessionId })
+                .zremrangebyscore(KEY, "-inf", cutoff)
                 .expire(KEY, WINDOW_SECONDS + 60)
                 .exec();
         }
 
-        const count = await client.zCard(KEY);
+        const count = await client.zcard(KEY);
         return NextResponse.json({ viewers: count }, { headers: NO_STORE });
     } catch (error) {
         console.error("Presence POST failed", error);
