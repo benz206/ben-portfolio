@@ -1,12 +1,11 @@
 /** @type {import('next-sitemap').IConfig} */
 
-async function getBlogSlugs() {
+async function getBlogSlugs(directoryPath) {
     try {
         const { Octokit } = await import("@octokit/rest");
         const octokit = new Octokit({ auth: process.env.BLOG_PAT });
         const owner = "benz206";
         const repo = "blog";
-        const directoryPath = "posts";
 
         const response = await octokit.rest.repos.getContent({
             owner,
@@ -31,16 +30,24 @@ module.exports = {
     generateRobotsTxt: false,
     exclude: [
         "/admin",
+        "/messages",
+        "/thanks",
         "/robots.txt",
         "/blog/feed.xml",
         "/opengraph-image",
         "**/opengraph-image",
     ],
     additionalPaths: async (config) => {
-        const slugs = await getBlogSlugs();
-        const paths = await Promise.all(
-            slugs.map((slug) => config.transform(config, `/blog/${slug}`)),
+        const [postSlugs, projectSlugs] = await Promise.all([
+            getBlogSlugs("posts"),
+            getBlogSlugs("projects"),
+        ]);
+        const routes = [
+            ...postSlugs.map((slug) => `/blog/${slug}`),
+            ...projectSlugs.map((slug) => `/projects/${slug}`),
+        ];
+        return Promise.all(
+            routes.map((route) => config.transform(config, route)),
         );
-        return paths;
     },
 };
