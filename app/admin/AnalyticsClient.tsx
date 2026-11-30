@@ -27,6 +27,7 @@ type Analytics = {
 };
 
 const KEY_STORAGE = "portfolio:adminKey";
+const DEFAULT_DAYS = 30;
 const RANGES = [7, 30, 90, 365] as const;
 
 // Muted, cohesive palette for share segments. Soft blue leads to match the
@@ -473,56 +474,83 @@ function Glow() {
 
 /* -------------------------------- screen -------------------------------- */
 
+type AnalyticsResult =
+    | { status: "ok"; data: Analytics }
+    | { status: "unauthorized" }
+    | { status: "failed" };
+
+async function requestAnalytics(
+    adminKey: string,
+    range: number,
+): Promise<AnalyticsResult> {
+    try {
+        const res = await fetch(`/api/analytics?days=${range}`, {
+            headers: { "x-admin-key": adminKey },
+        });
+        if (res.status === 401) return { status: "unauthorized" };
+        if (!res.ok) return { status: "failed" };
+        return { status: "ok", data: (await res.json()) as Analytics };
+    } catch {
+        return { status: "failed" };
+    }
+}
+
 export default function AnalyticsClient() {
     const [key, setKey] = useState("");
     const [authed, setAuthed] = useState(false);
-    const [days, setDays] = useState<number>(30);
+    const [days, setDays] = useState<number>(DEFAULT_DAYS);
     const [data, setData] = useState<Analytics | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [updatedAt, setUpdatedAt] = useState<string | null>(null);
 
-    const load = useCallback(async (adminKey: string, range: number) => {
-        setLoading(true);
-        setError(null);
-        try {
-            const res = await fetch(`/api/analytics?days=${range}`, {
-                headers: { "x-admin-key": adminKey },
-            });
-            if (res.status === 401) {
+    const applyResult = useCallback(
+        (adminKey: string, result: AnalyticsResult) => {
+            setKey(adminKey);
+            setLoading(false);
+            if (result.status === "unauthorized") {
                 setError("Incorrect password.");
                 setAuthed(false);
                 setData(null);
                 sessionStorage.removeItem(KEY_STORAGE);
                 return;
             }
-            if (!res.ok) throw new Error(`Request failed: ${res.status}`);
-            const json = (await res.json()) as Analytics;
-            setData(json);
+            if (result.status === "failed") {
+                setError("Failed to load analytics.");
+                return;
+            }
+            setData(result.data);
             setAuthed(true);
             setUpdatedAt(new Date().toLocaleTimeString());
             sessionStorage.setItem(KEY_STORAGE, adminKey);
-        } catch {
-            setError("Failed to load analytics.");
-        } finally {
-            setLoading(false);
-        }
-    }, []);
+        },
+        [],
+    );
+
+    const load = useCallback(
+        (adminKey: string, range: number) => {
+            setLoading(true);
+            setError(null);
+            void requestAnalytics(adminKey, range).then((result) =>
+                applyResult(adminKey, result),
+            );
+        },
+        [applyResult],
+    );
 
     useEffect(() => {
         const stored = sessionStorage.getItem(KEY_STORAGE);
-        if (stored) {
-            setKey(stored);
-            load(stored, days);
-        }
-        // Mount only.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        if (!stored) return;
+        void requestAnalytics(stored, DEFAULT_DAYS).then((result) =>
+            applyResult(stored, result),
+        );
+    }, [applyResult]);
 
-    useEffect(() => {
-        if (authed && key) load(key, days);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [days]);
+    const selectRange = (range: number) => {
+        if (range === days) return;
+        setDays(range);
+        if (key) load(key, range);
+    };
 
     const lock = useCallback(() => {
         sessionStorage.removeItem(KEY_STORAGE);
@@ -639,7 +667,7 @@ export default function AnalyticsClient() {
                             {RANGES.map((r) => (
                                 <button
                                     key={r}
-                                    onClick={() => setDays(r)}
+                                    onClick={() => selectRange(r)}
                                     className={cn(
                                         "rounded-lg px-3 py-1.5 text-xs font-medium tabular-nums transition-colors",
                                         days === r
