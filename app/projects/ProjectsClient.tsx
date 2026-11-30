@@ -30,7 +30,7 @@ function SectionHeading({ title, note }: { title: string; note: string }) {
     );
 }
 
-function ProjectsContent({ writeups }: { writeups: string[] }) {
+function SelectedProjectModal({ writeups }: { writeups: string[] }) {
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();
@@ -43,16 +43,40 @@ function ProjectsContent({ writeups }: { writeups: string[] }) {
           null)
         : null;
 
+    const handleClose = () => {
+        router.replace(pathname, { scroll: false });
+    };
+
+    if (!selectedProject) return null;
+
+    return (
+        <ProjectDetailModal
+            project={selectedProject}
+            writeupHref={
+                selectedProject.writeup &&
+                writeups.includes(selectedProject.writeup)
+                    ? `/projects/${selectedProject.writeup}`
+                    : undefined
+            }
+            writeupComingSoon={
+                !!selectedProject.writeup &&
+                !writeups.includes(selectedProject.writeup)
+            }
+            onClose={handleClose}
+        />
+    );
+}
+
+export default function ProjectsClient({ writeups }: { writeups: string[] }) {
+    const router = useRouter();
+    const pathname = usePathname();
+
     const handleOpen = (project: ProjectPreviewProps) => {
         if (project.slug) {
             router.push(`${pathname}?project=${project.slug}`, {
                 scroll: false,
             });
         }
-    };
-
-    const handleClose = () => {
-        router.replace(pathname, { scroll: false });
     };
 
     return (
@@ -132,30 +156,9 @@ function ProjectsContent({ writeups }: { writeups: string[] }) {
                 </div>
             </div>
 
-            {selectedProject && (
-                <ProjectDetailModal
-                    project={selectedProject}
-                    writeupHref={
-                        selectedProject.writeup &&
-                        writeups.includes(selectedProject.writeup)
-                            ? `/projects/${selectedProject.writeup}`
-                            : undefined
-                    }
-                    writeupComingSoon={
-                        !!selectedProject.writeup &&
-                        !writeups.includes(selectedProject.writeup)
-                    }
-                    onClose={handleClose}
-                />
-            )}
+            <Suspense>
+                <SelectedProjectModal writeups={writeups} />
+            </Suspense>
         </section>
-    );
-}
-
-export default function ProjectsClient({ writeups }: { writeups: string[] }) {
-    return (
-        <Suspense>
-            <ProjectsContent writeups={writeups} />
-        </Suspense>
     );
 }
