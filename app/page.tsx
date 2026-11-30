@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/home/HeroSection";
-import AboutSection from "@/components/home/AboutSection";
 import SpotifyTopSection from "@/components/home/SpotifyTopSection";
 import ExperienceSection from "@/components/home/Experience";
 import JsonLd from "@/components/JsonLd";
@@ -44,7 +43,6 @@ export default function Home() {
         <>
             <JsonLd data={personSchema} />
             <HeroSection />
-            <AboutSection />
             {/* <ExperienceSection /> */}
             <SpotifyTopSection />
         </>

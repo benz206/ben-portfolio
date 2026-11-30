@@ -29,7 +29,7 @@ This file is an overview for AI agents and LLMs reading the site. Everything bel
 
 ## Pages
 
-- [Home](https://bzhou.ca/) — intro, recent roles, an about section on Ben's work, what Ben is listening to on Spotify
+- [Home](https://bzhou.ca/) — intro, recent roles, what Ben is listening to on Spotify
 - [Projects](https://bzhou.ca/projects) — a collection of projects
 - [Blog](https://bzhou.ca/blog) — posts about projects and experiences ([RSS feed](https://bzhou.ca/blog/feed.xml))
 - [Gallery](https://bzhou.ca/gallery) — photos taken over the years
