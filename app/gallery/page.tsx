@@ -15,9 +15,10 @@ type ImageT = {
     alt: string;
 };
 
-type ContextFields = { alt?: string; caption?: string };
+type ContextFields = { alt?: string; caption?: string; taken_at?: string };
 
 type CloudinaryResource = Omit<ImageT, "alt"> & {
+    uploaded_at: string;
     context?: ContextFields & { custom?: ContextFields };
 } & Record<string, unknown>;
 
@@ -27,16 +28,33 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET!,
 });
 
+async function fetchAllResources(): Promise<CloudinaryResource[]> {
+    const resources: CloudinaryResource[] = [];
+    let cursor: string | undefined;
+    do {
+        let query = cloudinary.search.with_field("context").max_results(500);
+        if (cursor) query = query.next_cursor(cursor);
+        const result = await query.execute();
+        resources.push(...(result.resources as CloudinaryResource[]));
+        cursor = result.next_cursor;
+    } while (cursor);
+    return resources;
+}
+
+function contextOf(r: CloudinaryResource): ContextFields {
+    return { ...r.context, ...r.context?.custom };
+}
+
+function takenAt(r: CloudinaryResource): string {
+    return contextOf(r).taken_at ?? r.uploaded_at;
+}
+
 async function fetchImages(): Promise<ImageT[]> {
     try {
-        const result = await cloudinary.search
-            .sort_by("uploaded_at", "desc")
-            .with_field("context")
-            .max_results(50)
-            .execute();
-        const resources = result.resources as CloudinaryResource[];
+        const resources = await fetchAllResources();
+        resources.sort((a, b) => takenAt(b).localeCompare(takenAt(a)));
         return resources.map((r, i) => {
-            const context = { ...r.context, ...r.context?.custom };
+            const context = contextOf(r);
             return {
                 public_id: r.public_id,
                 format: r.format,
