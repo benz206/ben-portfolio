@@ -10,6 +10,7 @@ import {
 } from "react";
 import { formatCompact, formatDate, formatNumber } from "@/utils/format";
 import { cn } from "@/utils/cn";
+import { optOutOfTracking } from "@/utils/trackingOptOut";
 
 type Bucket = { label: string; count: number };
 
@@ -523,6 +524,7 @@ export default function AnalyticsClient() {
             setAuthed(true);
             setUpdatedAt(new Date().toLocaleTimeString());
             sessionStorage.setItem(KEY_STORAGE, adminKey);
+            optOutOfTracking();
         },
         [],
     );

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
+import { isTrackingDisabled } from "@/utils/trackingOptOut";
 
 const SESSION_KEY = "portfolio:sessionId";
 const HEARTBEAT_INTERVAL = 30_000;
@@ -22,6 +23,7 @@ export default function ViewCounter() {
 
     // Detailed pageview tracking — fires on initial load and every SPA route change.
     useEffect(() => {
+        if (isTrackingDisabled()) return;
         if (!sessionRef.current) sessionRef.current = getSession();
         const session = sessionRef.current;
 
