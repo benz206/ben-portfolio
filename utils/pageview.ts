@@ -135,7 +135,20 @@ function parseUtm(path: string): Utm | null {
     return Object.keys(utm).length ? utm : null;
 }
 
-function extractGeo(headers: Headers): Geo {
+function extractCloudflareGeo(headers: Headers): Geo {
+    const get = (key: string) => {
+        const value = headers.get(key);
+        return value ? Buffer.from(value, "latin1").toString("utf8") : null;
+    };
+    return {
+        country: get("cf-ipcountry"),
+        region: get("cf-region-code"),
+        city: get("cf-ipcity"),
+        timezone: get("cf-timezone"),
+    };
+}
+
+function extractVercelGeo(headers: Headers): Geo {
     const get = (key: string) => {
         const value = headers.get(key);
         return value ? decodeURIComponent(value) : null;
@@ -150,6 +163,7 @@ function extractGeo(headers: Headers): Geo {
 
 function clientIp(headers: Headers): string {
     return (
+        headers.get("cf-connecting-ip") ||
         headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
         headers.get("x-real-ip") ||
         "unknown"
@@ -192,6 +206,8 @@ export function buildPageView(
         };
     }
 
+    const isBehindCloudflare = headers.has("cf-connecting-ip");
+
     return {
         path,
         referrer,
@@ -200,7 +216,9 @@ export function buildPageView(
         isNewSession: payload.isNewSession === true,
         ts: new Date(),
         utm: parseUtm(path),
-        geo: extractGeo(headers),
+        geo: isBehindCloudflare
+            ? extractCloudflareGeo(headers)
+            : extractVercelGeo(headers),
         device: parseDevice(ua),
         browser: parseBrowser(ua),
         os: parseOs(ua),
